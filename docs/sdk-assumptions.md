@@ -2,7 +2,7 @@
 
 ## Implemented baseline
 
-- `@evenrealities/even_hub_sdk@0.0.12`, aligned exactly with `min_sdk_version`.
+- `@evenrealities/even_hub_sdk@0.0.16`, aligned exactly with `min_sdk_version`.
 - Manifest edition `202601`, package `com.dionmiroy.debrief`, permissions `network` and `location`.
 - Startup through `createStartUpPageContainer`.
 - One text container: ID `1`, name `main`, event capture enabled.

@@ -1,0 +1,41 @@
+{
+  "layout": "layout.json",
+  "config": {},
+  "interval": {
+    "seconds": 900
+  },
+  "data": {
+    "interval": 900,
+    "endpoint": "https://api.open-meteo.com/v1/forecast?latitude=51.5072&longitude=-0.1276&current=temperature_2m,precipitation&timezone=Europe%2FLondon",
+    "request": {
+      "method": "GET",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=51.5072&longitude=-0.1276&current=temperature_2m,precipitation&timezone=Europe%2FLondon"
+    },
+    "responseMap": {
+      "temperature": "$.current.temperature_2m",
+      "precipitation": "$.current.precipitation",
+      "validAt": "$.current.time"
+    }
+  },
+  "defaultData": {
+    "config": {},
+    "response": {
+      "current": {
+        "temperature_2m": "--",
+        "precipitation": "--",
+        "time": "Awaiting data"
+      }
+    }
+  },
+  "bindings": {
+    "temperature": {
+      "from": "data.temperature"
+    },
+    "precipitation": {
+      "from": "data.precipitation"
+    },
+    "validAt": {
+      "from": "data.validAt"
+    }
+  }
+}

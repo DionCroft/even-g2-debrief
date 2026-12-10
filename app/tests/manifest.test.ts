@@ -5,8 +5,8 @@ describe("Even Hub manifest", () => {
   it("uses the Debrief package identity", () => {
     expect(manifest.package_id).toBe("com.dionmiroy.debrief");
     expect(manifest.name).toBe("Debrief");
-    expect(manifest.version).toBe("0.3.0");
-    expect(manifest.min_sdk_version).toBe("0.0.12");
+    expect(manifest.version).toBe("0.4.0");
+    expect(manifest.min_sdk_version).toBe("0.0.16");
     expect(manifest.entrypoint).toBe("index.html");
   });
 

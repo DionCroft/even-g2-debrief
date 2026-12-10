@@ -1,4 +1,4 @@
-# Debrief 0.3.0 Even Hub App
+# Debrief 0.4.0 Even Hub App
 
 Standalone Vite/TypeScript application for Debrief. It fetches public data, builds G2 cards, renders the companion preview, and drives the official Even Hub SDK.
 
@@ -20,4 +20,4 @@ npm run pack
 npm run pack:check
 ```
 
-The manifest requests only `network` and `location`. Double press exits through `shutDownPageContainer(1)`. `verify` includes the release gate and must pass before packaging. The package path is `release/debrief-0.3.0.ehpk`.
+The manifest requests only `network` and `location`. Double press exits through `shutDownPageContainer(1)`. `verify` includes the release gate and must pass before packaging. The package path is `release/debrief-0.4.0.ehpk`.

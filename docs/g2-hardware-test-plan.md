@@ -65,8 +65,8 @@
 ## Release candidate
 
 - `npm run verify` passes from a clean production build.
-- `npm run pack` creates `release/debrief-0.3.0.ehpk`.
-- Installed app reports the expected `0.3.0` private build in the developer portal/phone flow.
+- `npm run pack` creates `release/debrief-0.4.0.ehpk`.
+- Installed app reports the expected `0.4.0` private build in the developer portal/phone flow.
 
 ## Lifecycle
 

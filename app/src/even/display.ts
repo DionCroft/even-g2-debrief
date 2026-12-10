@@ -19,7 +19,8 @@ export function renderDebriefDisplay(state: AppState): string {
   if (!state.brief) {
     return renderDisplayText([
       "DEBRIEF",
-      state.connectionStatus === "loading" ? "Loading live brief..." : "Brief unavailable",
+      state.refreshing ? "Refreshing brief..." :
+        state.connectionStatus === "loading" ? "Loading live brief..." : "Brief unavailable",
       "Check internet connection",
       "Tap: next card",
       "Double press: exit"
@@ -186,6 +187,7 @@ function headerLine(
   const stale = !isOverview && isStale(state)
     ? ` STALE ${brief ? formatAgeShort(brief.generatedAt) : ""}`.trimEnd()
     : "";
+  if (state.refreshing) return label + " REFRESH" + alert + stale;
   const prefix = isOverview ? `${label} //` : `[ ${label} ]`;
   return `${prefix} ${clock} ${current}/${Math.max(total, 1)}${alert}${stale}`;
 }

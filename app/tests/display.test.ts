@@ -21,6 +21,16 @@ import { selectDebriefScene } from "../src/visual/scene-selection";
 import { LIVE_TEST_DEBRIEF } from "./fixtures";
 
 describe("G2 display", () => {
+  it("shows the active refresh and saved age together on a detail card", () => {
+    const state = {
+      ...createInitialAppState("Direct public APIs"),
+      brief: { ...LIVE_TEST_DEBRIEF, generatedAt: new Date(Date.now() - 7 * 60_000).toISOString() },
+      connectionStatus: "offline" as const,
+      cardIndex: LIVE_TEST_DEBRIEF.cards.findIndex((card) => card.id === "travel"),
+      refreshing: true
+    };
+    expect(renderDebriefDisplay(state).split("\n")[0]).toMatch(/TRAVEL REFRESH.*STALE 7m/);
+  });
   it("clips text to the hardware line and page limits", () => {
     const text = renderDisplayText([
       "This line is deliberately much longer than the G2 safe text width permits",

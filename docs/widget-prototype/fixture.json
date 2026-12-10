@@ -1,0 +1,10 @@
+{
+  "config": {},
+  "response": {
+    "current": {
+      "temperature_2m": 11.4,
+      "precipitation": 0,
+      "time": "2026-12-10T18:30"
+    }
+  }
+}

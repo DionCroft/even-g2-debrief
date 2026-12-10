@@ -57,6 +57,6 @@ npm run pack:check
 
 `verify` runs Vitest, TypeScript/Vite production build, and `scripts/check-release.mjs`. Do not package around a failed release check. It detects mismatched versions, package paths, SDK floor, permissions, missing assets, source maps, retired backend markers, insecure/local origins, and any deviation from the five approved public origins.
 
-Upload `release/debrief-0.3.0.ehpk` as a private build through Even Hub. Remove an older private build from the phone if the companion app retains stale assets.
+Upload `release/debrief-0.4.0.ehpk` as a private build through Even Hub. Remove an older private build from the phone if the companion app retains stale assets.
 
 The production package ignores `VITE_DEBRIEF_NEWS_API_URL`. It requests only `network` and `location`; no private backend, account, subscription, or user API key is required.

@@ -45,10 +45,12 @@ export function withBrief(
   brief: Debrief,
   connectionStatus: CardState["connectionStatus"]
 ): CardState {
+  const selectedId = currentCard(state)?.id;
+  const selectedIndex = brief.cards.findIndex((card) => card.id === selectedId);
   return {
     ...state,
     brief,
-    cardIndex: brief.cards.length > 0
+    cardIndex: selectedIndex >= 0 ? selectedIndex : brief.cards.length > 0
       ? Math.min(Math.max(0, state.cardIndex), brief.cards.length - 1)
       : -1,
     connectionStatus

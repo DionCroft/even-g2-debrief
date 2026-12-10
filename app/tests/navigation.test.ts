@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { nextCardIndex, previousCardIndex } from "../src/brief/card-state";
 import { clampTravelOffset, travelMaxOffset, travelVisibleRange, travelWindowLines } from "../src/brief/card-pages";
 import { bindEvenInputEvents, normalizeEvenInputAction } from "../src/even/input-events";
-import type { EvenClient } from "../src/even/even-client";
+import { mapEvenHubEventToInputAction, type EvenClient } from "../src/even/even-client";
+import { EventSourceType, MenuItemClickEvent, Sys_ItemEvent } from "@evenrealities/even_hub_sdk";
+import { LIVE_TEST_DEBRIEF } from "./fixtures";
+import { currentCard, withBrief } from "../src/brief/card-state";
 
 describe("card navigation", () => {
   it("next card wraps around", () => {
@@ -39,6 +42,35 @@ describe("card navigation", () => {
     expect(travelWindowLines(travel, 3)).toContain("! Line 7");
     expect(clampTravelOffset(travel, 99)).toBe(3);
     expect(travelVisibleRange(travel, 1)).toBe("Lines 2-6 of 8");
+  });
+});
+
+describe("menu navigation", () => {
+  it("keeps the selected card when a refresh reorders the brief", () => {
+    const oldCards = LIVE_TEST_DEBRIEF.cards;
+    const cardIndex = oldCards.findIndex((card) => card.id === "travel");
+    expect(cardIndex).toBeGreaterThanOrEqual(0);
+    const before = { brief: LIVE_TEST_DEBRIEF, cardIndex, connectionStatus: "offline" } as const;
+    const after = withBrief(before, { ...LIVE_TEST_DEBRIEF, cards: [...oldCards].reverse() }, "online");
+    expect(currentCard(after)?.id).toBe("travel");
+  });
+
+  it("routes menu IDs separately from navigation and preserves implicit taps", () => {
+    const calls: string[] = [];
+    for (const itemID of [1, 2, 3, 99]) {
+      const event = mapEvenHubEventToInputAction({ menuItemClickEvent: new MenuItemClickEvent({ itemID }) });
+      bindEvenInputEvents(createInputTestClient(event), {
+        onOpenCard: (card) => { calls.push(card); },
+        onRefresh: () => { calls.push("refresh"); },
+        onNextCard: () => { calls.push("next"); },
+        onNextPage: () => undefined,
+        onPreviousPage: () => undefined,
+        onExit: () => undefined
+      });
+    }
+    expect(calls).toEqual(["weather", "travel", "refresh"]);
+    expect(mapEvenHubEventToInputAction({ sysEvent: new Sys_ItemEvent({ eventSource: EventSourceType.TOUCH_EVENT_FROM_RING }) }))
+      .toBe("single-press");
   });
 });
 

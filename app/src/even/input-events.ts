@@ -1,12 +1,21 @@
 import type { EvenClient } from "./even-client";
 
-export type EvenInputAction = "single-press" | "double-press" | "swipe-up" | "swipe-down";
+export const debriefMenu = [
+  { itemID: 1, itemName: "Weather", action: "weather" },
+  { itemID: 2, itemName: "TfL", action: "travel" },
+  { itemID: 3, itemName: "Refresh", action: "refresh" }
+] as const;
+
+type MenuAction = typeof debriefMenu[number]["action"];
+export type EvenInputAction = "single-press" | "double-press" | "swipe-up" | "swipe-down" | MenuAction;
 
 export interface EvenInputHandlers {
   readonly onNextCard: () => void;
   readonly onNextPage: () => void;
   readonly onPreviousPage: () => void;
   readonly onExit: () => void | Promise<void>;
+  readonly onOpenCard?: (card: "weather" | "travel") => void;
+  readonly onRefresh?: () => void | Promise<void>;
 }
 
 export function bindEvenInputEvents(
@@ -28,6 +37,13 @@ export function bindEvenInputEvents(
         break;
       case "double-press":
         void handlers.onExit();
+        break;
+      case "weather":
+      case "travel":
+        handlers.onOpenCard?.(action);
+        break;
+      case "refresh":
+        void handlers.onRefresh?.();
         break;
       default:
         break;
@@ -54,7 +70,7 @@ export function normalizeEvenInputAction(rawEvent: unknown): EvenInputAction | n
     return "swipe-down";
   }
 
-  return null;
+  return debriefMenu.find((item) => item.action === value)?.action ?? null;
 }
 
 function readInputValue(rawEvent: unknown): string {

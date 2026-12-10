@@ -1,6 +1,6 @@
 # Debrief
 
-Debrief 0.3.0 is a zero-setup, text-first daily briefing plugin for Even Realities G2. It fetches weather, TfL status, air quality, pollen, news, and place names from fixed public services without an account, user API key, subscription, or private backend.
+Debrief 0.4.0 is a zero-setup, text-first daily briefing plugin for Even Realities G2. It fetches weather, TfL status, air quality, pollen, news, and place names from fixed public services without an account, user API key, subscription, or private backend.
 
 ## Architecture
 
@@ -68,6 +68,10 @@ Controls:
 - Swipe up: next view.
 - Swipe down: previous view.
 - Double press: system exit flow.
+- Tap then long press: open the contextual menu for Weather, TfL, and Refresh. Card shortcuts follow the visible-card preferences.
+- On Even App 2.5.0, select the installed plug-in as a custom long-press action in the glasses or R1 gesture settings.
+
+When a non-expired saved brief is available, the first glasses page includes its age. Live refresh starts after the page is ready.
 
 ## Environment
 
@@ -94,7 +98,7 @@ npm run pack
 
 `npm run verify` runs tests, creates a fresh production build, and executes the release-integrity gate. The gate checks version synchronization, SDK floor, permissions, output filename, built assets, source maps, and retired backend markers.
 
-The package is written to `app/release/debrief-0.3.0.ehpk`. Run `npm run pack:check` to include the Even Hub package-id check. The release gate validates the exact five-origin HTTPS whitelist and rejects local/private origins, source maps, retired backend markers, arbitrary production news endpoints, and version drift.
+The package is written to `app/release/debrief-0.4.0.ehpk`. Run `npm run pack:check` to include the Even Hub package-id check. The release gate validates the exact five-origin HTTPS whitelist and rejects local/private origins, source maps, retired backend markers, arbitrary production news endpoints, and version drift.
 
 ## Privacy
 

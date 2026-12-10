@@ -93,6 +93,7 @@ function startDebriefApp(): void {
   let iconFrame: DebriefIconFrame = 0;
   let iconAnimationTimer: number | null = null;
   let activeSceneSignature = "";
+  let pendingCard: "weather" | "travel" | null = null;
 
   const companionUi = createCompanionUi(root, {
     onRefresh: refreshNow,
@@ -117,10 +118,13 @@ function startDebriefApp(): void {
       sourceBrief = brief;
       const personalizedBrief = applyPreferencesToBrief(brief, state.preferences);
       const cardState = withBrief(state, personalizedBrief, status);
+      const requestedIndex = personalizedBrief.cards.findIndex((card) => card.id === pendingCard);
+      if (requestedIndex >= 0) pendingCard = null;
       state = {
         ...state,
         ...cardState,
-        travelOffset: clampTravelOffset(currentCard(cardState), state.travelOffset),
+        cardIndex: requestedIndex >= 0 ? requestedIndex : cardState.cardIndex,
+        travelOffset: requestedIndex >= 0 ? 0 : clampTravelOffset(currentCard(cardState), state.travelOffset),
         lastFetchError: errorMessage ?? "",
         lastRefreshMessage: status === "online"
           ? "Brief updated"
@@ -146,7 +150,9 @@ function startDebriefApp(): void {
     onNextCard: nextCard,
     onNextPage: nextPage,
     onPreviousPage: previousPage,
-    onExit: requestSystemExit
+    onExit: requestSystemExit,
+    onOpenCard: openMenuCard,
+    onRefresh: refreshNow
   });
 
   syncPixelIconAnimation();
@@ -157,7 +163,8 @@ function startDebriefApp(): void {
   void initializeApplication();
 
   async function initializeApplication(): Promise<void> {
-    const result = await evenClient.initialize();
+    // Put an available saved brief in the startup payload itself.
+    const result = await evenClient.initialize(state.brief ? renderDebriefDisplay(state) : undefined);
     state = {
       ...state,
       bridgeAvailable: result.bridgeAvailable,
@@ -175,11 +182,29 @@ function startDebriefApp(): void {
   }
 
   async function refreshNow(): Promise<void> {
+    if (state.refreshing) return;
+    state = { ...state, refreshing: true };
+    render();
     companionUi.setMessage("Refreshing brief...");
-    await refreshController.refresh(true);
+    try {
+      await refreshController.refresh(true);
+    } finally {
+      state = { ...state, refreshing: false };
+      render();
+    }
+  }
+
+  function openMenuCard(id: "weather" | "travel"): void {
+    const index = state.brief?.cards.findIndex((card) => card.id === id) ?? -1;
+    if (index >= 0) {
+      selectCard(index);
+    } else if (state.preferences.visibleCards.includes(id)) {
+      pendingCard = id;
+    }
   }
 
   function nextCard(): void {
+    pendingCard = null;
     const total = state.brief?.cards.length ?? 0;
     state = {
       ...state,
@@ -194,6 +219,7 @@ function startDebriefApp(): void {
     if (!Number.isInteger(index) || index < 0 || index >= total) {
       return;
     }
+    pendingCard = null;
     state = { ...state, cardIndex: index, travelOffset: 0 };
     render();
   }
@@ -210,6 +236,7 @@ function startDebriefApp(): void {
   }
 
   function previousPage(): void {
+    pendingCard = null;
     if (state.travelOffset > 0) {
       state = { ...state, travelOffset: state.travelOffset - 1 };
       render();

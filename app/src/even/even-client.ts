@@ -4,6 +4,9 @@ import {
   ImageContainerProperty,
   ImageRawDataUpdate,
   ImageRawDataUpdateResult,
+  EventSourceType,
+  MenuContainerProperty,
+  MenuItemProperty,
   OsEventTypeList,
   StartUpPageCreateResult,
   TextContainerProperty,
@@ -35,6 +38,7 @@ import {
 } from "./pixel-icons";
 import type { DebriefSceneDescriptor } from "../visual/scene-selection";
 import { sceneSignature } from "../visual/scene-signature";
+import { debriefMenu, type EvenInputAction } from "./input-events";
 
 export type RawInputHandler = (event: unknown) => void;
 
@@ -51,7 +55,7 @@ export interface EvenClientInitResult {
 
 export interface EvenClient {
   readonly bridgeAvailable: boolean;
-  initialize(): Promise<EvenClientInitResult>;
+  initialize(initialText?: string): Promise<EvenClientInitResult>;
   sendDisplayText(text: string): void;
   sendDisplayImage(scene: DebriefSceneDescriptor, frame?: DebriefIconFrame): void;
   getCurrentLocation(): Promise<EvenClientLocation | null>;
@@ -93,7 +97,7 @@ class DebriefEvenClient implements EvenClient {
     return this.bridge !== null;
   }
 
-  initialize(): Promise<EvenClientInitResult> {
+  initialize(initialText = DEBRIEF_STARTUP_TEXT): Promise<EvenClientInitResult> {
     if (this.bridge) {
       return Promise.resolve({ bridgeAvailable: true, message: "G2 bridge available" });
     }
@@ -103,7 +107,7 @@ class DebriefEvenClient implements EvenClient {
     }
 
     if (!this.initPromise) {
-      this.initPromise = this.initializeBridge();
+      this.initPromise = this.initializeBridge(initialText);
     }
 
     return this.initPromise;
@@ -193,22 +197,18 @@ class DebriefEvenClient implements EvenClient {
     }
   }
 
-  private async initializeBridge(): Promise<EvenClientInitResult> {
+  private async initializeBridge(initialText: string): Promise<EvenClientInitResult> {
     if (typeof window === "undefined") {
       this.bridgeUnavailable = true;
       return { bridgeAvailable: false, message: "Browser runtime unavailable" };
-    }
-
-    if (!hasEvenNativeHost()) {
-      this.bridgeUnavailable = true;
-      return { bridgeAvailable: false, message: "Browser mode (no Even native host)" };
     }
 
     try {
       const bridge = await waitForBridgeWithTimeout(BRIDGE_WAIT_TIMEOUT_MS);
       const launchSourcePromise = waitForLaunchSource(bridge, 350);
 
-      const startupResult = await this.createFullscreenStartupContainer(bridge);
+      const startupText = compactDisplayText(initialText);
+      const startupResult = await this.createFullscreenStartupContainer(bridge, startupText);
       const launchSource = await launchSourcePromise;
       const launchSuffix = launchSource ? `, ${launchSource}` : ", launch unknown";
 
@@ -221,7 +221,7 @@ class DebriefEvenClient implements EvenClient {
       }
 
       this.bridge = bridge;
-      this.lastDisplayText = compactDisplayText(DEBRIEF_STARTUP_TEXT);
+      this.lastDisplayText = startupText;
       this.lastDisplaySentAt = Date.now();
       this.ensureHubEventSubscription();
       return { bridgeAvailable: true, message: `G2 bridge ready (text + pixel icon${launchSuffix})` };
@@ -234,12 +234,18 @@ class DebriefEvenClient implements EvenClient {
     }
   }
 
-  private async createFullscreenStartupContainer(bridge: EvenAppBridge): Promise<StartUpPageCreateResult> {
+  private async createFullscreenStartupContainer(
+    bridge: EvenAppBridge,
+    startupText: string
+  ): Promise<StartUpPageCreateResult> {
     return await bridge.createStartUpPageContainer(
       new CreateStartUpPageContainer({
         containerTotalNum: 2,
-        textObject: [createStartupTextContainer()],
-        imageObject: [createStartupImageContainer()]
+        textObject: [createStartupTextContainer(startupText)],
+        imageObject: [createStartupImageContainer()],
+        menuObject: new MenuContainerProperty({
+          menuItems: debriefMenu.map(({ itemID, itemName }) => new MenuItemProperty({ itemID, itemName }))
+        })
       })
     );
   }
@@ -347,7 +353,7 @@ class DebriefEvenClient implements EvenClient {
   }
 }
 
-function createStartupTextContainer(): TextContainerProperty {
+function createStartupTextContainer(content: string): TextContainerProperty {
   return new TextContainerProperty({
     xPosition: G2_STARTUP_TEXT_CONTAINER_X,
     yPosition: G2_STARTUP_TEXT_CONTAINER_Y,
@@ -360,7 +366,7 @@ function createStartupTextContainer(): TextContainerProperty {
     containerID: G2_TEXT_CONTAINER_ID,
     containerName: G2_TEXT_CONTAINER_NAME,
     isEventCapture: 1,
-    content: compactDisplayText(DEBRIEF_STARTUP_TEXT)
+    content
   });
 }
 
@@ -376,28 +382,17 @@ function createStartupImageContainer(): ImageContainerProperty {
 }
 
 async function waitForBridgeWithTimeout(timeoutMs: number): Promise<EvenAppBridge> {
-  return await Promise.race([
-    waitForEvenAppBridge(),
-    new Promise<never>((_, reject) => {
-      setTimeout(() => {
-        reject(new Error("Even Hub bridge wait timed out"));
-      }, timeoutMs);
-    })
-  ]);
-}
-
-function hasEvenNativeHost(): boolean {
-  if (typeof window === "undefined") {
-    return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      waitForEvenAppBridge(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Even Hub bridge wait timed out")), timeoutMs);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
   }
-
-  const nativeWindow = window as Window & {
-    flutter_inappwebview?: {
-      callHandler?: unknown;
-    };
-  };
-
-  return typeof nativeWindow.flutter_inappwebview?.callHandler === "function";
 }
 
 async function waitForLaunchSource(bridge: EvenAppBridge, timeoutMs: number): Promise<LaunchSource | null> {
@@ -425,11 +420,19 @@ async function waitForLaunchSource(bridge: EvenAppBridge, timeoutMs: number): Pr
   });
 }
 
-function mapEvenHubEventToInputAction(event: EvenHubEvent): string | null {
-  const eventType =
-    event.textEvent?.eventType ??
-    event.listEvent?.eventType ??
-    event.sysEvent?.eventType;
+export function mapEvenHubEventToInputAction(event: EvenHubEvent): EvenInputAction | null {
+  if (event.menuItemClickEvent) {
+    const { itemID } = event.menuItemClickEvent;
+    return debriefMenu.find((item) => item.itemID === itemID)?.action ?? null;
+  }
+  if (event.sysEvent?.imuData) return null;
+  const item = event.textEvent ?? event.listEvent;
+  const source = event.sysEvent?.eventSource;
+  // EventType is sometimes omitted for the zero-valued tap.
+  const knownSource = source === EventSourceType.TOUCH_EVENT_FROM_GLASSES_L
+    || source === EventSourceType.TOUCH_EVENT_FROM_GLASSES_R || source === EventSourceType.TOUCH_EVENT_FROM_RING;
+  const eventType = item?.eventType ?? event.sysEvent?.eventType ??
+    (item || knownSource ? OsEventTypeList.CLICK_EVENT : undefined);
 
   switch (eventType) {
     case OsEventTypeList.CLICK_EVENT:

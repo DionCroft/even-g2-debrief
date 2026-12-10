@@ -10,6 +10,7 @@ export interface AppState extends CardState {
   readonly lastRefreshMessage: string;
   readonly lastFetchError: string;
   readonly travelOffset: number;
+  readonly refreshing: boolean;
   readonly preferences: DebriefPreferences;
 }
 
@@ -24,6 +25,7 @@ export function createInitialAppState(
     lastRefreshMessage: "Loading brief...",
     lastFetchError: "",
     travelOffset: 0,
+    refreshing: false,
     preferences
   };
 }

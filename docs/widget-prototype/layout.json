@@ -1,0 +1,158 @@
+{
+  "card": {
+    "containerTotalNum": 8,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "title",
+        "xPosition": 16,
+        "yPosition": 16,
+        "width": 320,
+        "height": 29,
+        "content": "London weather"
+      },
+      {
+        "containerID": 2,
+        "containerName": "tempLabel",
+        "xPosition": 16,
+        "yPosition": 62,
+        "width": 235,
+        "height": 29,
+        "content": "Temperature (C)"
+      },
+      {
+        "containerID": 3,
+        "containerName": "temperature",
+        "xPosition": 251,
+        "yPosition": 62,
+        "width": 85,
+        "height": 29,
+        "content": ""
+      },
+      {
+        "containerID": 4,
+        "containerName": "precipLabel",
+        "xPosition": 16,
+        "yPosition": 106,
+        "width": 235,
+        "height": 29,
+        "content": "Precip. (mm / 15 min)"
+      },
+      {
+        "containerID": 5,
+        "containerName": "precipitation",
+        "xPosition": 251,
+        "yPosition": 106,
+        "width": 85,
+        "height": 29,
+        "content": ""
+      },
+      {
+        "containerID": 6,
+        "containerName": "validLabel",
+        "xPosition": 16,
+        "yPosition": 150,
+        "width": 320,
+        "height": 29,
+        "content": "Valid at (London time)"
+      },
+      {
+        "containerID": 7,
+        "containerName": "validAt",
+        "xPosition": 16,
+        "yPosition": 182,
+        "width": 320,
+        "height": 29,
+        "content": ""
+      },
+      {
+        "containerID": 8,
+        "containerName": "source",
+        "xPosition": 16,
+        "yPosition": 238,
+        "width": 320,
+        "height": 29,
+        "content": "Source: Open-Meteo"
+      }
+    ],
+    "imageObject": []
+  },
+  "expanded": {
+    "containerTotalNum": 8,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "title",
+        "xPosition": 24,
+        "yPosition": 16,
+        "width": 528,
+        "height": 29,
+        "content": "London weather"
+      },
+      {
+        "containerID": 2,
+        "containerName": "tempLabel",
+        "xPosition": 24,
+        "yPosition": 62,
+        "width": 235,
+        "height": 29,
+        "content": "Temperature (C)"
+      },
+      {
+        "containerID": 3,
+        "containerName": "temperature",
+        "xPosition": 259,
+        "yPosition": 62,
+        "width": 293,
+        "height": 29,
+        "content": ""
+      },
+      {
+        "containerID": 4,
+        "containerName": "precipLabel",
+        "xPosition": 24,
+        "yPosition": 106,
+        "width": 235,
+        "height": 29,
+        "content": "Precip. (mm / 15 min)"
+      },
+      {
+        "containerID": 5,
+        "containerName": "precipitation",
+        "xPosition": 259,
+        "yPosition": 106,
+        "width": 293,
+        "height": 29,
+        "content": ""
+      },
+      {
+        "containerID": 6,
+        "containerName": "validLabel",
+        "xPosition": 24,
+        "yPosition": 150,
+        "width": 528,
+        "height": 29,
+        "content": "Valid at (London time)"
+      },
+      {
+        "containerID": 7,
+        "containerName": "validAt",
+        "xPosition": 24,
+        "yPosition": 182,
+        "width": 528,
+        "height": 29,
+        "content": ""
+      },
+      {
+        "containerID": 8,
+        "containerName": "source",
+        "xPosition": 24,
+        "yPosition": 238,
+        "width": 528,
+        "height": 29,
+        "content": "Source: Open-Meteo"
+      }
+    ],
+    "imageObject": []
+  }
+}

@@ -16,7 +16,7 @@ const expectedWhitelist = [
 
 check(manifest.package_id === "com.dionmiroy.debrief", "Unexpected package_id");
 check(manifest.name === "Debrief", "Manifest name must be Debrief");
-check(manifest.version === "0.3.0", "Debrief release version must be 0.3.0");
+check(manifest.min_app_version === "2.2.10", "Debrief requires Even App 2.2.10 for the pinned SDK");
 check(manifest.entrypoint === "index.html", "Manifest entrypoint must be index.html");
 check(manifest.version === packageJson.version, "package.json and app.json versions differ");
 check(/^\d+\.\d+\.\d+$/.test(manifest.version), "Manifest version is not semantic x.y.z");
