@@ -1,0 +1,26 @@
+{
+  "name": "debrief",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "dev:local": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "release:check": "node scripts/check-release.mjs",
+    "verify": "npm run test && npm run build && npm run release:check",
+    "prepare:release": "node -e \"require('node:fs').mkdirSync('release',{recursive:true})\"",
+    "pack": "npm run verify && npm run prepare:release && evenhub pack app.json dist -o release/debrief-0.3.0.ehpk",
+    "pack:check": "npm run verify && npm run prepare:release && evenhub pack app.json dist -o release/debrief-0.3.0.ehpk -c"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.12"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.1"
+  }
+}

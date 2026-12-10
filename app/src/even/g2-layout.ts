@@ -1,0 +1,21 @@
+export const G2_DISPLAY_WIDTH = 576;
+export const G2_DISPLAY_HEIGHT = 288;
+
+export const G2_TEXT_CONTAINER_ID = 1;
+export const G2_TEXT_CONTAINER_NAME = "main";
+export const G2_TEXT_SAFE_WIDTH = 488;
+export const G2_TEXT_SAFE_X = Math.round((G2_DISPLAY_WIDTH - G2_TEXT_SAFE_WIDTH) / 2);
+export const G2_STARTUP_TEXT_CONTAINER_X = G2_TEXT_SAFE_X;
+export const G2_STARTUP_TEXT_CONTAINER_Y = 0;
+export const G2_STARTUP_TEXT_CONTAINER_WIDTH = G2_TEXT_SAFE_WIDTH;
+export const G2_STARTUP_TEXT_CONTAINER_HEIGHT = G2_DISPLAY_HEIGHT;
+
+export const G2_TEXT_MAX_LINE_LENGTH = 34;
+export const G2_TEXT_MAX_LINES = 8;
+
+export const G2_IMAGE_CONTAINER_ID = 2;
+export const G2_IMAGE_CONTAINER_NAME = "card-icon";
+export const G2_IMAGE_CONTAINER_WIDTH = 64;
+export const G2_IMAGE_CONTAINER_HEIGHT = 64;
+export const G2_IMAGE_CONTAINER_X = 496;
+export const G2_IMAGE_CONTAINER_Y = 216;

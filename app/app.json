@@ -1,0 +1,27 @@
+{
+  "package_id": "com.dionmiroy.debrief",
+  "edition": "202601",
+  "name": "Debrief",
+  "version": "0.3.0",
+  "min_app_version": "2.0.0",
+  "min_sdk_version": "0.0.12",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Fetches live weather, air quality, travel status, news and place names from public data services.",
+      "whitelist": [
+        "https://api.open-meteo.com",
+        "https://air-quality-api.open-meteo.com",
+        "https://api.tfl.gov.uk",
+        "https://content.guardianapis.com",
+        "https://api.postcodes.io"
+      ]
+    },
+    {
+      "name": "location",
+      "desc": "Uses the app location at startup for local weather and air quality, with the configured city as a fallback."
+    }
+  ],
+  "supported_languages": ["en"]
+}
